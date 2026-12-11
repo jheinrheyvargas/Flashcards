@@ -1,0 +1,194 @@
+/* =====================================================================
+   style.css - the LOOK of the page (colours, sizes, layout).
+   It does not change what the page does, only how it looks.
+   ===================================================================== */
+
+/* ===== 1. COLOURS & FONTS =====
+   Does: stores colours as named variables.
+   For: to change a colour, edit it here once and the whole page updates.
+   A variable is used later as var(--name). */
+:root {
+  --page: #e8edf3;          /* background of the whole page */
+  --paper: #fdfdfb;         /* white-ish colour of cards and boxes */
+  --ink: #1b2a41;           /* main dark text and button colour */
+  --ink-soft: #5b6b82;      /* lighter grey-blue for small text */
+  --blue-line: #bcd0e6;     /* ruled lines on cards */
+  --red-line: #d64550;      /* red top line, like an index card */
+  --green: #2e7d5b;         /* colour for answers */
+  --border: #cfd8e3;        /* thin outlines */
+}
+
+/* ===== 2. BASE (rules for the whole page) ===== */
+
+/* Does: makes padding and borders count inside an element's width.
+   For: sizes behave in a predictable way. "*" means every element. */
+* { box-sizing: border-box; }
+
+/* Does: forces anything with the "hidden" attribute to disappear.
+   For: without this, rules like "display: flex" could show a hidden element anyway. */
+[hidden] { display: none !important; }
+
+/* Page background, text colour, font, and spacing between lines of text */
+body { margin: 0; background: var(--page); color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.5; }
+
+/* Headings: remove the default big margins */
+h1, h2 { margin: 0 0 .5rem; }
+
+/* Does: makes inputs and buttons use the same font as the page.
+   For: browsers use a different font for them by default. */
+input, select, textarea, button { font: inherit; }
+
+/* Text fields: full width, some inner space, a thin border, rounded corners */
+input, select, textarea { width: 100%; padding: .5rem; border: 1px solid var(--border); border-radius: 6px; }
+
+/* Labels (the small names above each field) */
+label { display: block; margin: .6rem 0 .2rem; font-size: .9rem; color: var(--ink-soft); }
+
+/* Normal buttons: dark background, white text, pointer cursor when hovering */
+button { cursor: pointer; padding: .45rem .9rem; border: 1px solid var(--ink); border-radius: 6px; background: var(--ink); color: #fff; }
+
+/* "secondary" buttons look lighter: see-through with dark text */
+button.secondary { background: transparent; color: var(--ink); }
+
+/* Does: shows a blue outline on the element you reach with the keyboard (Tab key).
+   For: people using a keyboard can see where they are. */
+:focus-visible { outline: 3px solid #3b82c4; outline-offset: 2px; }
+
+/* ===== 3. PAGE LAYOUT ===== */
+
+/* The dark bar at the top */
+.topbar { padding: 1.25rem 1.5rem; background: var(--ink); color: #fff; }
+.topbar h1 { font-family: Georgia, serif; font-size: 1.8rem; }
+.topbar p { margin: 0; color: #b9c6d8; }
+
+/* Does: "display: grid" makes two columns: a fixed 250px sidebar and the rest (1fr).
+   For: sidebar on the left, main content on the right. max-width and margin: 0 auto centre it. */
+.layout { display: grid; grid-template-columns: 250px 1fr; gap: 1.25rem; max-width: 1100px; margin: 0 auto; padding: 1.25rem; }
+
+/* The sidebar and the form box share the same white panel look */
+.sidebar, .box { padding: 1rem; background: var(--paper); border: 1px solid var(--border); border-radius: 6px; }
+
+/* Does: "display: flex" with "column" stacks children vertically with a gap.
+   min-width: 0 lets the column shrink instead of overflowing. */
+.main, .panel { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+
+/* Space above the Add subject and Save card buttons */
+#subjectForm button, #saveBtn { margin-top: .6rem; }
+
+/* The red error message under the card form. min-height keeps the space so the form doesn't jump. */
+.form-message { min-height: 1.2rem; margin: .5rem 0 0; font-size: .9rem; color: var(--red-line); }
+
+/* ===== 4. SUBJECT LIST (sidebar) ===== */
+
+/* Remove the bullet points and default spacing of the list */
+.subject-list { margin: 0 0 1rem; padding: 0; list-style: none; }
+
+/* Each row: the subject button and the delete button sit side by side */
+.subject-list li { display: flex; gap: .25rem; margin-bottom: .25rem; }
+
+/* The subject name button: takes all free width (flex: 1), looks like plain text */
+.subject-pick { flex: 1; text-align: left; background: transparent; color: var(--ink); border-color: transparent; }
+
+/* The currently chosen subject is highlighted. "active" is added by script.js. */
+.subject-pick.active { background: var(--page); border-color: var(--ink); font-weight: 600; }
+
+/* The small ✕ delete button */
+.subject-delete { background: transparent; color: var(--ink-soft); border: none; }
+
+/* ===== 5. TABS ===== */
+.mode-switch { display: flex; flex-wrap: wrap; gap: .5rem; }   /* flex-wrap: the tabs drop to a second line on very small phones */
+.tab { background: transparent; color: var(--ink); }           /* tab not selected */
+.tab.active { background: var(--ink); color: #fff; }           /* selected tab is filled in */
+
+/* ===== 6. CARD LIST (manage mode) ===== */
+
+/* Does: grid with as many columns as fit (each at least 280px wide, or the full width on tiny screens).
+   For: cards form a neat grid that adapts to the screen width. min() stops overflow on narrow phones. */
+.card-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 1rem; }
+
+/* Shared index-card look for the list cards AND the study card sides.
+   The background-image draws blue horizontal lines like lined paper.
+   The red top border is like the red line on a real index card. */
+.card, .face {
+  background-color: var(--paper);
+  background-image: repeating-linear-gradient(transparent 0 27px, var(--blue-line) 27px 28px);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--red-line);
+  border-radius: 6px;
+}
+.card { padding: .75rem 1rem 1rem; }
+
+/* Text on cards gets a paper-coloured background so the ruled lines don't run through the letters.
+   overflow-wrap / word-break: very long words wrap onto the next line instead of sticking out of the card. */
+.card p, .face p { margin: 0; padding: 0 .3rem; background: var(--paper); overflow-wrap: anywhere; word-break: break-word; }
+
+/* Small grey text: the subject name and hints */
+.card-subject, .small { font-size: .85rem; color: var(--ink-soft); }
+
+/* The question (bold) and the answer (green) on a list card */
+.card-question { margin-top: .5rem; font-family: Georgia, serif; font-size: 1.1rem; font-weight: 600; }
+.card-answer { margin-top: .5rem; font-family: Georgia, serif; color: var(--green); }
+
+/* The Edit and Delete buttons on a card */
+.card-actions { display: flex; gap: .4rem; margin-top: .75rem; }
+.card-actions button { padding: .25rem .6rem; background: var(--paper); color: var(--ink); }
+
+/* Message shown when there are no cards: dashed box. "grid-column: 1 / -1" makes it span the full row. */
+.empty { grid-column: 1 / -1; padding: 1.5rem; text-align: center; color: var(--ink-soft); border: 2px dashed var(--border); border-radius: 6px; }
+
+/* ===== 7. STUDY MODE (the flip) ===== */
+
+/* The study area: everything stacked vertically and centred */
+.study-body { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+.study-buttons { display: flex; gap: .5rem; }
+
+/* The flashcard holder.
+   perspective gives the flip a 3D depth. Without it, the turn would look flat. */
+.flashcard { width: 100%; max-width: 560px; height: 300px; perspective: 1000px; cursor: pointer; }
+
+/* The inner box is the part that rotates.
+   transform-style: preserve-3d keeps the front and back in 3D space.
+   transition: the turn takes half a second instead of jumping instantly. */
+.flashcard-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .5s; }
+
+/* THE FLIP: when JavaScript adds the class "flipped", the box rotates 180 degrees around its vertical axis. */
+.flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+
+/* Each side of the card. position: absolute with top/left/width/height stacks front and back on top of each other.
+   backface-visibility: hidden hides a side when it is facing away from you,
+   so you only ever see one side at a time.
+   overflow-y: auto lets very long text scroll inside the card instead of spilling out. */
+.face {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  padding: 1.5rem; gap: .5rem; text-align: center; overflow-y: auto;
+  display: flex; flex-direction: column; align-items: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;   /* same rule for older Safari browsers */
+}
+
+/* These two rules centre the text up and down, but let long text start at the top (so it can be scrolled) */
+.face > :first-child { margin-top: auto; }
+.face > :last-child { margin-bottom: auto; }
+
+/* The back side starts already turned around, so it appears the right way up after the flip */
+.face.back { transform: rotateY(180deg); }
+
+/* Big text for the question and answer on the study card */
+.big { font-family: Georgia, serif; font-size: 1.4rem; }
+.answer { color: var(--green); font-weight: 600; }
+
+/* ===== 8. SMALL SCREENS =====
+   Does: when the screen is 800px wide or less, switch to ONE column (sidebar on top of the content),
+   make the flashcard taller, and make every button at least 44px tall.
+   For: the page stays easy to use on phones (44px is a comfortable size for a thumb).
+   The second rule removes animation for people who turned animations off on their device. */
+@media (max-width: 800px) {
+  .layout { grid-template-columns: 1fr; padding: .75rem; }
+  .flashcard { height: 340px; }
+  button { min-height: 44px; }
+  .subject-delete { min-width: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .flashcard-inner { transition: none; } }
+
+/* ===== 9. NOTICES (shown when JavaScript is off or storage is blocked) ===== */
+.notice { margin: 0; padding: .6rem 1rem; background: #fff3cd; color: #5c4400; text-align: center; }

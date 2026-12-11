@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<!-- The page type: tells the browser this is a modern HTML5 page -->
+<html lang="en">
+<head>
+  <!-- Information about the page. Nothing in the head is shown on screen. -->
+
+  <!-- Does: sets the text encoding. For: letters like ✕ and accents show correctly. -->
+  <meta charset="UTF-8">
+  <!-- Does: makes the page fit phone screens. For: the page looks right on any device. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Does: sets the text on the browser tab. -->
+  <title>StudyDeck</title>
+  <!-- Does: the short text search engines and link previews show. -->
+  <meta name="description" content="StudyDeck: a clean, ad-free flashcard manager. Group questions by subject, search them, and study in shuffled order.">
+  <!-- Does: colours the browser bar on phones. -->
+  <meta name="theme-color" content="#1b2a41">
+  <!-- Does: gives the tab an icon. For: without it, browsers ask for /favicon.ico and get a 404 error.
+       The icon is drawn inside the link itself (an SVG), so there is no extra file to upload. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%231b2a41'/%3E%3Crect x='20' y='28' width='60' height='44' rx='6' fill='%23fdfdfb'/%3E%3Crect x='20' y='28' width='60' height='9' rx='3' fill='%23d64550'/%3E%3C/svg%3E">
+  <!-- Does: loads the design file. For: all the colours and layout live in style.css. -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Everything inside the body is what the user sees. -->
+
+  <!-- Shown only if JavaScript is switched off -->
+  <noscript><p class="notice">StudyDeck needs JavaScript. Please turn it on in your browser settings.</p></noscript>
+  <!-- Shown by script.js only if the browser blocks saving (see isStorageAvailable in db.js) -->
+  <p id="storageWarning" class="notice" hidden>Your browser is blocking storage (private mode?). Your cards will be lost when you close this page.</p>
+
+  <!-- TOP BAR: the app name and a short description -->
+  <header class="topbar">
+    <h1>StudyDeck</h1>
+    <p>Flashcards grouped by subject. No ads, no clutter.</p>
+  </header>
+
+  <!-- The layout holds two columns: the sidebar (left) and the main area (right) -->
+  <div class="layout">
+
+    <!-- LEFT SIDE: the list of subjects -->
+    <aside class="sidebar">
+      <h2>Subjects</h2>
+
+      <!-- Empty list. For: script.js fills it with one row per subject (see showSubjects). -->
+      <ul id="subjectList" class="subject-list"></ul>
+
+      <!-- Small area for creating a subject -->
+      <div id="subjectForm">
+        <label for="subjectName">New subject</label>
+        <!-- Where the user types the new subject name. maxlength stops names over 40 characters.
+             onkeydown: pressing Enter in this box adds the subject, like clicking the button. -->
+        <input id="subjectName" type="text" maxlength="40" placeholder="e.g. Biology" onkeydown="if (event.key === 'Enter') addSubject()">
+        <!-- onclick runs the addSubject() function from script.js when clicked -->
+        <button onclick="addSubject()">Add subject</button>
+      </div>
+    </aside>
+
+    <!-- RIGHT SIDE: two tabs, a search box, and two panels -->
+    <main class="main">
+
+      <!-- The two tab buttons. For: switching between managing cards and studying. -->
+      <div class="mode-switch">
+        <!-- class "active" makes this tab look selected at the start -->
+        <button id="manageTab" class="tab active" onclick="showManageMode()">Manage cards</button>
+        <button id="studyTab" class="tab" onclick="showStudyMode()">Study mode</button>
+      </div>
+
+      <!-- Search box. oninput runs searchCards() every time the user types a letter.
+           aria-label gives the box a name for screen readers, because it has no visible label. -->
+      <input id="searchInput" type="search" placeholder="Search questions and answers" aria-label="Search cards" oninput="searchCards()">
+
+      <!-- PANEL 1: add, edit and delete cards -->
+      <div id="managePanel" class="panel">
+
+        <!-- The form for creating or editing a card -->
+        <div class="box">
+          <!-- The title changes between "Add a card" and "Edit card" (see showFormTitle) -->
+          <h2 id="formTitle">Add a card</h2>
+
+          <label for="cardSubject">Subject</label>
+          <!-- Dropdown. For: choosing which subject the card belongs to. script.js fills in the options. -->
+          <select id="cardSubject"></select>
+
+          <label for="cardQuestion">Question</label>
+          <textarea id="cardQuestion" rows="2" maxlength="300"></textarea>
+
+          <label for="cardAnswer">Answer</label>
+          <textarea id="cardAnswer" rows="2" maxlength="500"></textarea>
+
+          <!-- Empty at first. For: showing a red error message such as "Both question and answer are required." -->
+          <p id="formMessage" class="form-message"></p>
+
+          <button id="saveBtn" onclick="saveCard()">Save card</button>
+          <!-- "hidden" keeps this button invisible until the user starts editing a card -->
+          <button id="cancelBtn" class="secondary" onclick="cancelEdit()" hidden>Cancel edit</button>
+        </div>
+
+        <!-- Empty area. For: script.js puts all the saved cards here (see showCards). -->
+        <section id="cardList" class="card-list"></section>
+      </div>
+
+      <!-- PANEL 2: study one shuffled card at a time. "hidden" because Manage is shown first. -->
+      <div id="studyPanel" class="study" hidden>
+
+        <!-- Message shown when there are no cards to study -->
+        <p id="studyEmpty" class="empty" hidden>No cards to study here. Add some cards first.</p>
+
+        <!-- Everything about the card being studied -->
+        <div id="studyBody" class="study-body">
+          <!-- Shows "Card 2 of 5" -->
+          <p id="studyCounter"></p>
+
+          <!-- The flashcard. Clicking it runs flipCard().
+               role="button" and tabindex="0" let the keyboard reach it (Tab key),
+               and onkeydown runs flipKey() so Enter or Space flips it too. -->
+          <div id="flashcard" class="flashcard" role="button" tabindex="0" aria-label="Flip card" onclick="flipCard()" onkeydown="flipKey(event)">
+            <!-- This inner box is the part that actually turns over (see the CSS) -->
+            <div class="flashcard-inner">
+              <!-- FRONT side: subject, question, and a hint -->
+              <div class="face front">
+                <p id="studySubject" class="small"></p>
+                <p id="studyQuestion" class="big"></p>
+                <p class="small">Click the card to see the answer</p>
+              </div>
+              <!-- BACK side: the answer -->
+              <div class="face back">
+                <p id="studyAnswer" class="big answer"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Buttons for moving between cards -->
+          <div class="study-buttons">
+            <button class="secondary" onclick="previousCard()">Previous</button>
+            <button class="secondary" onclick="reshuffle()">Shuffle</button>
+            <button onclick="nextCard()">Next</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- The JavaScript files go at the END of the body. For: the page above must exist
+       before the code runs, because the code looks for these elements by their id. -->
+
+  <!-- db.js must come BEFORE script.js, because script.js uses its functions -->
+  <script src="db.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
